@@ -88,14 +88,14 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 const appCard = (name, desc, url, id) => `<li class="demo-card${id ? " added" : ""}"${id ? ` data-id="${id}"` : ""}>
   ${id ? `<span class="badge">새로 추가됨</span>` : ""}<h3>${esc(name)}</h3><p>${esc(desc)}</p>
-  <a class="btn${id ? " primary" : ""}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(name)} 실제 미니앱 열기 (새 탭)">실제 미니앱 열기 ↗</a></li>`;
+  ${url ? `<a class="btn${id ? " primary" : ""}" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(name)} 실제 미니앱 열기 (새 탭)">실제 미니앱 열기 ↗</a>` : `<button class="btn" type="button" disabled>준비 중</button>`}</li>`;
 
 // 한 번만 만들어 두고 현황판에 다시 붙인다. 다른 메뉴에 다녀와도 유지되고, 새로고침하면 처음 상태가 된다.
 const demo = document.createElement("section");
 demo.className = "demo";
 demo.setAttribute("aria-label", "미니앱 만들기 시연");
 demo.innerHTML = `<section class="demo-chat" aria-labelledby="demoChatTitle">
-    <header><h2 id="demoChatTitle">인수인계 도우미</h2><p>${esc(DATA.demo.label)}</p></header>
+    <header><h2 id="demoChatTitle">AI 도우미</h2><p>${esc(DATA.demo.label)}</p></header>
     <div class="demo-log" role="log" aria-live="polite" tabindex="0" aria-label="대화 내용"></div>
     <div class="demo-chips" role="group" aria-label="예시 요청">${DATA.demo.chips.map((c) => `<button type="button">${esc(c)}</button>`).join("")}</div>
     <form class="demo-form"><label class="sr" for="demoInput">요청 입력</label>
@@ -127,7 +127,7 @@ const countCards = () => { $(".demo-count", demo).textContent = `${demoList.chil
 function addDemoCard(recipe) {
   const before = new Map([...demoList.children].map((li) => [li, li.offsetTop]));
   $(`[data-id="${recipe.id}"]`, demoList)?.remove();
-  demoList.insertAdjacentHTML("afterbegin", appCard(recipe.name, recipe.desc, DATA.miniApps[recipe.app].url, recipe.id));
+  demoList.insertAdjacentHTML("afterbegin", appCard(recipe.name, recipe.desc, recipe.app == null ? null : DATA.miniApps[recipe.app].url, recipe.id));
   const card = demoList.firstElementChild;
   countCards();
   demoList.scrollTop = 0;
@@ -158,7 +158,7 @@ async function runDemo(text) {
   typing.insertAdjacentHTML("beforeend", `<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>`);
   if (!await wait(PACE.reply)) return;
   typing.remove();
-  demoSay(!recipe ? "이 시연에서는 계약 현황, 인수인계, 문서 검색 미니앱을 만들 수 있어요. 아래 예시를 눌러 보세요."
+  demoSay(!recipe ? "이 시연에서는 계약 현황, 문서 검색, 회의록 요약, 인수인계 미니앱을 만들 수 있어요. 아래 예시를 눌러 보세요."
     : again ? "이미 만든 미니앱이에요. 오른쪽 목록에서 다시 보여드릴게요."
     : "미니앱을 만들었어요. 오른쪽 목록에 추가했어요.");
   if (recipe) {
