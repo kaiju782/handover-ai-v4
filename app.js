@@ -99,7 +99,7 @@ demo.innerHTML = `<section class="demo-chat" aria-labelledby="demoChatTitle">
     <div class="demo-log" role="log" aria-live="polite" tabindex="0" aria-label="대화 내용"></div>
     <div class="demo-chips" role="group" aria-label="예시 요청">${DATA.demo.chips.map((c) => `<button type="button">${esc(c)}</button>`).join("")}</div>
     <form class="demo-form"><label class="sr" for="demoInput">요청 입력</label>
-      <input id="demoInput" autocomplete="off" maxlength="100" placeholder="만들고 싶은 미니앱을 입력하세요">
+      <input id="demoInput" autocomplete="off" maxlength="100" placeholder="필요한 도움을 입력하세요">
       <button class="btn primary" type="submit">전송</button></form>
   </section>
   <section class="demo-apps" aria-labelledby="demoAppsTitle">
@@ -148,19 +148,31 @@ async function runDemo(text) {
   const run = ++demoRun;
   const wait = async (ms) => { await sleep(ms); return run === demoRun; };
   const q = text.replace(/\s+/g, "");
-  const recipe = DATA.demo.recipes.find((r) => r.words.some((w) => q.includes(w)));
+  const wantsApp = /만들|생성|미니앱/.test(q);
+  const recipe = wantsApp ? DATA.demo.recipes.find((r) => r.words.some((w) => q.includes(w))) : null;
+  const statusAnswer = !recipe && (() => {
+    if (/만료|임박/.test(q)) {
+      const list = soonContracts();
+      return `60일 안에 만료되는 계약은 ${list.length}건이에요. ${list.map((c) => `${c.name}(${dot(c.end)})`).join(", ")}`;
+    }
+    if (/인수인계|진행/.test(q)) return `인수인계는 ${DATA.handovers.length}건, 전체 진행률 ${totalPercent()}%예요. ${DATA.handovers.map((h) => `${h.name} ${percent(h)}%`).join(", ")}`;
+    if (/계약/.test(q)) return `계약은 ${DATA.contracts.length}건, 합계 ${eok(sum(DATA.contracts))}억 원이에요.`;
+    if (/현황|상황|알려/.test(q)) return `인수인계 ${DATA.handovers.length}건(진행률 ${totalPercent()}%), 계약 ${DATA.contracts.length}건·${eok(sum(DATA.contracts))}억 원이에요.`;
+    return null;
+  })();
   const again = recipe && $(`[data-id="${recipe.id}"]`, demoList);
 
   setDemoBusy(true);
   demoSay(text, "me");
   if (!await wait(PACE.typing)) return;
   const typing = demoSay(recipe ? "만드는 중" : "확인하는 중", "typing");
+  // 현황 질문은 카드 추가 없이 답만 한다.
   typing.insertAdjacentHTML("beforeend", `<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>`);
   if (!await wait(PACE.reply)) return;
   typing.remove();
-  demoSay(!recipe ? "이 시연에서는 계약 현황, 문서 검색, 회의록 요약, 인수인계 미니앱을 만들 수 있어요. 아래 예시를 눌러 보세요."
+  demoSay(statusAnswer || (!recipe ? "현황을 묻거나, 계약 현황·문서 검색·회의록 요약·인수인계 미니앱을 만들어 달라고 해 보세요."
     : again ? "이미 만든 미니앱이에요. 오른쪽 목록에서 다시 보여드릴게요."
-    : "미니앱을 만들었어요. 오른쪽 목록에 추가했어요.");
+    : "미니앱을 만들었어요. 오른쪽 목록에 추가했어요."));
   if (recipe) {
     if (!await wait(PACE.card)) return;
     addDemoCard(recipe);
