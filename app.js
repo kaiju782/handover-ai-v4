@@ -187,7 +187,8 @@ function resetDemo() {
   demoInput.value = "";
   demoLog.replaceChildren();
   demoSay(DATA.demo.greeting);
-  demoList.innerHTML = DATA.miniApps.map((a) => appCard(a.short || a.name, a.desc, a.url)).join("");
+  // 계약 현황 대시보드는 채팅으로 만들어 달라고 하기 전에는 목록에 없다.
+  demoList.innerHTML = DATA.miniApps.filter((a) => !a.name.includes("계약 현황")).map((a) => appCard(a.short || a.name, a.desc, a.url)).join("");
   demoList.scrollTop = 0;
   countCards();
 }
