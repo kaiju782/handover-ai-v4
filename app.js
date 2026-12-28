@@ -207,7 +207,7 @@ function viewHome() {
   const soon = soonContracts();
   main.innerHTML = `<div class="demo-bar"><h1 tabindex="-1">업무 현황판</h1>
       <p class="demo-figures"><span>인수인계 <b>${DATA.handovers.length}건</b></span><span>계약 <b>${DATA.contracts.length}건 · ${eok(sum(DATA.contracts))}억 원</b></span></p>
-      <div class="actions"><a class="btn small" href="${esc(DATA.quickChatUrl)}" target="_blank" rel="noopener">실제 Quick 채팅 열기 (로그인 필요) ↗</a><button class="btn small" id="demoReset" type="button">처음으로</button></div></div>
+      <div class="actions"><a class="btn small" href="${esc(DATA.quickChatUrl)}" target="_blank" rel="noopener">실제 Quick 스페이스 열기 (로그인 필요) ↗</a><button class="btn small" id="demoReset" type="button">처음으로</button></div></div>
     <div id="demoSlot"></div>
     <section class="section"><div class="section-head"><h2>전체 현황</h2><span class="muted">${dot(DATA.baseDate)} 기준</span></div>${stats([
       ["인수인계 업무", DATA.handovers.length, "건"],
